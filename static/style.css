@@ -202,6 +202,13 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .field { margin-bottom: 12px; }
 .field label { display: block; font-size: 0.82rem; margin-bottom: 4px; color: #6b5a3e; font-weight: 500; }
 .field input, .field select { width: 100%; }
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 4px 20px;
+}
+.form-grid .field { margin-bottom: 12px; }
+
 
 button.primary {
     background: linear-gradient(135deg, var(--maroon), var(--maroon-dark));

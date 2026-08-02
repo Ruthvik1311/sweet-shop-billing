@@ -26,35 +26,37 @@
 
 <div class="container">
 
-    <div class="card" style="max-width:420px; margin-bottom:20px;">
+    <div class="card" style="margin-bottom:20px;">
         <h3>Add Product</h3>
         <form method="POST">
-            <div class="field">
-                <label>Name</label>
-                <input type="text" name="name" required>
-            </div>
-            <div class="field">
-                <label>Category (optional)</label>
-                <input type="text" name="category">
-            </div>
-            <div class="field">
-                <label>Sold by</label>
-                <select name="unit_type">
-                    <option value="kg">Weight (kg)</option>
-                    <option value="piece">Piece</option>
-                </select>
-            </div>
-            <div class="field">
-                <label>Price (₹ per kg or per piece)</label>
-                <input type="number" name="price" step="0.01" min="0" required>
-            </div>
-            <div class="field">
-                <label>GST % (0 if not applicable)</label>
-                <input type="number" name="gst_percent" step="0.01" min="0" value="0">
-            </div>
-            <div class="field">
-                <label>Photo URL (optional)</label>
-                <input type="text" name="image_url" placeholder="https://...">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Name</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="field">
+                    <label>Category (optional)</label>
+                    <input type="text" name="category">
+                </div>
+                <div class="field">
+                    <label>Sold by</label>
+                    <select name="unit_type">
+                        <option value="kg">Weight (kg)</option>
+                        <option value="piece">Piece</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Price (₹ per kg or per piece)</label>
+                    <input type="number" name="price" step="0.01" min="0" required>
+                </div>
+                <div class="field">
+                    <label>GST % (0 if not applicable)</label>
+                    <input type="number" name="gst_percent" step="0.01" min="0" value="0">
+                </div>
+                <div class="field">
+                    <label>Photo URL (optional)</label>
+                    <input type="text" name="image_url" placeholder="https://...">
+                </div>
             </div>
             <button class="primary" type="submit">Add Product</button>
         </form>
