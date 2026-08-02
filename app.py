@@ -305,7 +305,15 @@ def view_bill(bill_id):
     cur.execute("SELECT * FROM bill_items WHERE bill_id = %s", (bill_id,))
     items = cur.fetchall()
     return render_template("receipt.html", bill=bill, items=items)
-
+@app.route("/bill/<int:bill_id>/delete", methods=["POST"])
+@login_required
+def delete_bill(bill_id):
+    db = get_db()
+    cur = db.cursor()
+    cur.execute("DELETE FROM bill_items WHERE bill_id = %s", (bill_id,))
+    cur.execute("DELETE FROM bills WHERE id = %s", (bill_id,))
+    db.commit()
+    return redirect(url_for("reports"))
 
 # ---------- Product management ----------
 

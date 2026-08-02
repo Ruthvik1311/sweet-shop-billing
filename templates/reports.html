@@ -78,7 +78,7 @@
         <h3 style="margin-top:20px;">Bills on this day</h3>
         <table>
             <thead>
-                <tr><th>Bill No</th><th>Time</th><th>Customer</th><th class="num">Total</th></tr>
+                <tr><th>Bill No</th><th>Time</th><th>Customer</th><th class="num">Total</th><th></th></tr>
             </thead>
             <tbody>
             {% for b in bills %}
@@ -87,9 +87,15 @@
                     <td>{{ b.created_at }}</td>
                     <td>{{ b.customer_name or '-' }}</td>
                     <td class="num">₹{{ "%.2f"|format(b.total) }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('delete_bill', bill_id=b.id) }}"
+                              onsubmit="return confirm('Delete bill {{ b.bill_number }}? This cannot be undone.');">
+                            <button type="submit" class="remove-btn" style="width:auto; border-radius:6px; padding:4px 10px;">Delete</button>
+                        </form>
+                    </td>
                 </tr>
             {% else %}
-                <tr><td colspan="4" class="empty">No bills for this date</td></tr>
+                <tr><td colspan="5" class="empty">No bills for this date</td></tr>
             {% endfor %}
             </tbody>
         </table>
