@@ -166,6 +166,48 @@ def change_password():
             success = "Password updated."
     return render_template("change_password.html", error=error, success=success)
 
+@app.route("/users", methods=["GET", "POST"])
+@login_required
+def users():
+    db = get_db()
+    cur = db.cursor()
+    error = None
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        if not username or len(password) < 8:
+            error = "Username is required and password must be at least 8 characters."
+        else:
+            cur.execute("SELECT id FROM users WHERE username = %s", (username,))
+            if cur.fetchone():
+                error = "That username is already taken."
+            else:
+                cur.execute(
+                    "INSERT INTO users (username, password_hash) VALUES (%s, %s)",
+                    (username, generate_password_hash(password)),
+                )
+                db.commit()
+
+    cur.execute("SELECT id, username FROM users ORDER BY username")
+    all_users = cur.fetchall()
+    return render_template("users.html", users=all_users, error=error)
+
+
+@app.route("/users/<int:user_id>/delete", methods=["POST"])
+@login_required
+def delete_user(user_id):
+    db = get_db()
+    cur = db.cursor()
+    cur.execute("SELECT COUNT(*) AS c FROM users")
+    if cur.fetchone()["c"] <= 1:
+        return redirect(url_for("users"))  # never delete the last remaining login
+    if user_id == session.get("user_id"):
+        return redirect(url_for("users"))  # can't delete the account you're logged in as
+    cur.execute("DELETE FROM users WHERE id = %s", (user_id,))
+    db.commit()
+    return redirect(url_for("users"))
+
 
 @app.context_processor
 def inject_globals():
