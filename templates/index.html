@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billing - {{ shop_name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <img src="{{ url_for('static', filename='logo.jpg') }}" alt="{{ shop_name }}">
+        <div class="brand-text">
+            <h1>{{ shop_name }}</h1>
+            <p class="tagline">{{ shop_tagline }}</p>
+        </div>
+    </div>
+    <nav>
+        <a href="{{ url_for('products') }}">Products</a>
+        <a href="{{ url_for('reports') }}">Reports</a>
+        <a href="{{ url_for('change_password') }}">Change Password</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<div class="catalog-toolbar">
+    <input type="text" id="searchBox" placeholder="Search sweets..." oninput="filterProducts()">
+    <div class="category-tabs" id="categoryTabs">
+        <button class="tab active" data-cat="all" onclick="setCategory('all', this)">All</button>
+        {% for c in categories %}
+        <button class="tab" data-cat="{{ c }}" onclick="setCategory('{{ c }}', this)">{{ c }}</button>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="container">
+<div class="grid">
+
+    <div class="card catalog-card">
+        <div class="product-grid" id="productGrid">
+        {% for p in products %}
+            <div class="product-tile" data-name="{{ p.name|lower }}" data-category="{{ p.category or '' }}"
+                 onclick="addItem({{ p.id }}, '{{ p.name|e }}', '{{ p.unit_type }}', {{ p.price }})">
+                {% if p.image_url %}
+                    <div class="tile-img" style="background-image:url('{{ p.image_url }}');"></div>
+                {% else %}
+                    <div class="tile-img placeholder">{{ p.name[0] }}</div>
+                {% endif %}
+                <div class="tile-body">
+                    <span class="tile-name">{{ p.name }}</span>
+                    <span class="tile-price">Rs.{{ "%.2f"|format(p.price) }} / {{ p.unit_type }}</span>
+                </div>
+                <div class="tile-add">+</div>
+            </div>
+        {% else %}
+            <p class="empty">No products yet. Add some on the Products page.</p>
+        {% endfor %}
+        </div>
+    </div>
+
+    <div class="card cart-card">
+        <h3>Current Bill</h3>
+
+        <div class="field">
+            <label>Customer name (optional)</label>
+            <input type="text" id="customerName">
+        </div>
+        <div class="field">
+            <label>Phone (optional)</label>
+            <input type="text" id="customerPhone">
+        </div>
+
+        <table>
+            <thead>
+                <tr><th>Item</th><th>Qty</th><th class="num">Amount</th><th></th></tr>
+            </thead>
+            <tbody id="cartBody">
+                <tr id="emptyRow"><td colspan="4" class="empty">No items added yet</td></tr>
+            </tbody>
+        </table>
+
+        <div class="field" style="margin-top:12px;">
+            <label>Discount (Rs.)</label>
+            <input type="number" id="discount" value="0" min="0" step="1" onchange="renderCart()">
+        </div>
+
+        <table>
+            <tr><td>Subtotal</td><td class="num" id="subtotalCell">Rs.0.00</td></tr>
+            <tr><td>Tax</td><td class="num" id="taxCell">Rs.0.00</td></tr>
+            <tr class="totals-row"><td>Total</td><td class="num" id="totalCell">Rs.0.00</td></tr>
+        </table>
+
+        <button class="primary" onclick="submitBill()">Generate & Print Bill</button>
+    </div>
+
+</div>
+</div>
+
+<script>
+let cart = [];
+let activeCategory = 'all';
+
+function setCategory(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll('.category-tabs .tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    filterProducts();
+}
+
+function filterProducts() {
+    const q = document.getElementById('searchBox').value.trim().toLowerCase();
+    document.querySelectorAll('.product-tile').forEach(tile => {
+        const matchesSearch = !q || tile.dataset.name.includes(q);
+        const matchesCategory = activeCategory === 'all' || tile.dataset.category === activeCategory;
+        tile.style.display = (matchesSearch && matchesCategory) ? '' : 'none';
+    });
+}
+
+function addItem(productId, name, unitType, price) {
+    let existing = cart.find(i => i.product_id === productId);
+    if (existing) {
+        existing.quantity += (unitType === 'kg' ? 0.25 : 1);
+    } else {
+        cart.push({
+            product_id: productId,
+            name: name,
+            unit_type: unitType,
+            price: price,
+            quantity: (unitType === 'kg' ? 0.25 : 1)
+        });
+    }
+    renderCart();
+}
+
+function removeItem(index) {
+    cart.splice(index, 1);
+    renderCart();
+}
+
+function updateQty(index, value) {
+    let q = parseFloat(value);
+    cart[index].quantity = isNaN(q) || q < 0 ? 0 : q;
+    renderCart();
+}
+
+function renderCart() {
+    const body = document.getElementById('cartBody');
+    body.innerHTML = '';
+    if (cart.length === 0) {
+        body.innerHTML = '<tr id="emptyRow"><td colspan="4" class="empty">No items added yet</td></tr>';
+    }
+    let subtotal = 0;
+    cart.forEach((item, idx) => {
+        const amount = item.quantity * item.price;
+        subtotal += amount;
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${item.name}<br><small>Rs.${item.price}/${item.unit_type}</small></td>
+            <td class="qty"><input type="number" step="0.01" min="0" value="${item.quantity}"
+                onchange="updateQty(${idx}, this.value)"></td>
+            <td class="num">Rs.${amount.toFixed(2)}</td>
+            <td><button class="remove-btn" onclick="removeItem(${idx})">✕</button></td>
+        `;
+        body.appendChild(row);
+    });
+
+    const discount = parseFloat(document.getElementById('discount').value) || 0;
+    document.getElementById('subtotalCell').innerText = 'Rs.' + subtotal.toFixed(2);
+    document.getElementById('taxCell').innerText = '(calculated on save)';
+    document.getElementById('totalCell').innerText = 'Rs.' + Math.max(subtotal - discount, 0).toFixed(2);
+}
+
+function submitBill() {
+    if (cart.length === 0) {
+        alert('Add at least one item.');
+        return;
+    }
+    const payload = {
+        customer_name: document.getElementById('customerName').value,
+        customer_phone: document.getElementById('customerPhone').value,
+        discount: parseFloat(document.getElementById('discount').value) || 0,
+        items: cart.map(i => ({ product_id: i.product_id, quantity: i.quantity }))
+    };
+    fetch('/create_bill', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.bill_id) {
+            window.location.href = '/bill/' + data.bill_id;
+        } else {
+            alert(data.error || 'Something went wrong');
+        }
+    });
+}
+</script>
+
+</body>
+</html>

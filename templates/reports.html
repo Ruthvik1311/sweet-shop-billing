@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports - {{ shop_name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <img src="{{ url_for('static', filename='logo.jpg') }}" alt="{{ shop_name }}">
+        <div class="brand-text">
+            <h1>{{ shop_name }}</h1>
+            <p class="tagline">{{ shop_tagline }}</p>
+        </div>
+    </div>
+    <nav>
+        <a href="{{ url_for('index') }}">Billing</a>
+        <a href="{{ url_for('products') }}">Products</a>
+        <a href="{{ url_for('change_password') }}">Change Password</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+    <div class="card">
+        <div class="category-tabs" style="margin-bottom:14px;">
+            <a href="{{ url_for('reports', period='day', date=date) }}" class="tab {{ 'active' if period=='day' else '' }}" style="text-decoration:none;display:inline-block;">Day</a>
+            <a href="{{ url_for('reports', period='week', date=date) }}" class="tab {{ 'active' if period=='week' else '' }}" style="text-decoration:none;display:inline-block;">Last 7 Days</a>
+            <a href="{{ url_for('reports', period='month', date=date) }}" class="tab {{ 'active' if period=='month' else '' }}" style="text-decoration:none;display:inline-block;">This Month</a>
+        </div>
+
+        <form method="GET" style="display:flex; gap:10px; align-items:end; margin-bottom:16px;">
+            <input type="hidden" name="period" value="{{ period }}">
+            <div class="field" style="margin-bottom:0;">
+                <label>{{ 'Reference date' if period != 'day' else 'Date' }}</label>
+                <input type="date" name="date" value="{{ date }}" onchange="this.form.submit()">
+            </div>
+        </form>
+
+        <p style="color:#8a7550;font-size:0.85rem;">
+            {% if period == 'day' %}Showing {{ start_date }}
+            {% elif period == 'week' %}Showing {{ start_date }} to {{ end_date }}
+            {% else %}Showing {{ start_date }} to {{ end_date }}{% endif %}
+        </p>
+
+        <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:16px;">
+            <div class="card" style="flex:1; min-width:160px; text-align:center;">
+                <div style="font-size:0.8rem; color:#8a7550;">Bills</div>
+                <div style="font-size:1.6rem; font-weight:700; color:var(--maroon-dark);">{{ totals.bill_count }}</div>
+            </div>
+            <div class="card" style="flex:1; min-width:160px; text-align:center;">
+                <div style="font-size:0.8rem; color:#8a7550;">Total Sales</div>
+                <div style="font-size:1.6rem; font-weight:700; color:var(--maroon-dark);">₹{{ "%.2f"|format(totals.period_total) }}</div>
+            </div>
+        </div>
+
+        <h3>Top Sellers</h3>
+        <table>
+            <thead><tr><th>Product</th><th class="num">Qty Sold</th><th class="num">Revenue</th></tr></thead>
+            <tbody>
+            {% for p in top_products %}
+                <tr>
+                    <td>{{ p.product_name }}</td>
+                    <td class="num">{{ p.qty }}</td>
+                    <td class="num">₹{{ "%.2f"|format(p.revenue) }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="empty">No sales in this period</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        {% if period == 'day' %}
+        <h3 style="margin-top:20px;">Bills on this day</h3>
+        <table>
+            <thead>
+                <tr><th>Bill No</th><th>Time</th><th>Customer</th><th class="num">Total</th></tr>
+            </thead>
+            <tbody>
+            {% for b in bills %}
+                <tr>
+                    <td><a href="{{ url_for('view_bill', bill_id=b.id) }}">{{ b.bill_number }}</a></td>
+                    <td>{{ b.created_at }}</td>
+                    <td>{{ b.customer_name or '-' }}</td>
+                    <td class="num">₹{{ "%.2f"|format(b.total) }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="empty">No bills for this date</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>

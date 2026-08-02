@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - {{ shop_name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+
+<div class="login-card">
+    <img src="{{ url_for('static', filename='logo.jpg') }}" alt="{{ shop_name }}" class="login-logo">
+    <h2>{{ shop_name }}</h2>
+    <p class="tagline">{{ shop_tagline }}</p>
+
+    {% if error %}
+        <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+        <div class="field">
+            <label>Username</label>
+            <input type="text" name="username" required autofocus>
+        </div>
+        <div class="field">
+            <label>Password</label>
+            <input type="password" name="password" required>
+        </div>
+        <button class="primary" type="submit">Login</button>
+    </form>
+</div>
+
+</body>
+</html>
